@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏹 BẮN CUNG TRẢ LỜI ĐÚNG - TỪ ĐỒNG NGHĨA 🏹</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;900&display=swap');
+
+        :root {
+            --wood-dark: #4a2e18;
+            --wood-light: #d4a373;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #1a1a2e;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        h1, h2, h3, .font-fun {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+        }
+
+        #game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, #0284c7 0%, #38bdf8 35%, #22c55e 60%, #15803d 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 4px 6px;
+            box-sizing: border-box;
+        }
+
+        .wood-panel {
+            background-color: var(--wood-light);
+            border: 3px solid var(--wood-dark);
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3), 2px 3px 6px rgba(0,0,0,0.4);
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.03) 10px, rgba(0,0,0,0.03) 20px);
+        }
+
+        .glass-panel {
+            background-color: rgba(15, 44, 76, 0.92);
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+            color: white;
+            backdrop-filter: blur(6px);
+        }
+
+        .title-banner {
+            background: linear-gradient(135deg, #b45309 0%, #f59e0b 50%, #b45309 100%);
+            border: 3px solid #fef08a;
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 2px 6px rgba(255,255,255,0.5);
+            position: relative;
+            padding: 2px 8px;
+        }
+        .title-banner h1 {
+            background: linear-gradient(to bottom, #fffef0 0%, #fde047 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.6));
+        }
+
+        .target-container {
+            transition: transform 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .target-container:active {
+            transform: scale(0.92);
+        }
+
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-3px, 0, 0); }
+            20%, 80% { transform: translate3d(6px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        .flying-arrow {
+            position: fixed;
+            width: 140px;
+            height: 28px;
+            z-index: 100;
+            transform-origin: 120px 14px;
+            pointer-events: none;
+            display: none;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.35s ease-out forwards; }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .timer-warning { animation: pulse-red 1s infinite; color: #ef4444; }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 0.9s ease-out forwards;
+            font-size: 2.6rem;
+            z-index: 60;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-70px) scale(1.5); opacity: 0; }
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            animation: floatCloud linear infinite;
+        }
+        @keyframes floatCloud {
+            from { transform: translateX(110vw); }
+            to { transform: translateX(-150vw); }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div class="cloud" style="top: 2%; width: 100px; height: 22px; animation-duration: 32s;"></div>
+        <div class="cloud" style="top: 8%; width: 120px; height: 26px; animation-duration: 40s; opacity: 0.5;"></div>
+
+        <button onclick="toggleFullScreen()" class="absolute top-2 right-2 z-[300] bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full shadow-lg border-2 border-white flex items-center justify-center transition-transform hover:scale-110 active:scale-95" title="Phóng to toàn màn hình">
+            <svg id="fs-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l5-5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+        </button>
+
+        <div class="w-full z-10 flex flex-col items-center flex-shrink-0">
+            <div class="title-banner text-center my-0.5 max-w-4xl w-full">
+                <h1 class="font-fun text-xl sm:text-2xl md:text-3xl tracking-wide drop-shadow-md">
+                    🏹 BẮN CUNG TRẢ LỜI ĐÚNG 🏹
+                </h1>
+            </div>
+            <div class="text-white text-xs sm:text-sm font-black tracking-wider mt-0.5 drop-shadow bg-blue-900 bg-opacity-85 px-3 py-0.5 rounded-full border-2 border-blue-400">
+                ✨ TIẾNG VIỆT LỚP 5 - TỪ ĐỒNG NGHĨA ✨
+            </div>
+
+            <div class="flex items-center justify-between w-full max-w-5xl mt-1 gap-1.5 px-1">
+                <div class="glass-panel px-2.5 py-1 flex items-center gap-1.5 text-xs sm:text-sm flex-1">
+                    <span>👦</span>
+                    <input type="text" id="ui-player-name" class="font-black text-xs sm:text-sm bg-transparent text-white w-full outline-none border-b border-dashed border-gray-400 focus:border-yellow-400 px-1" value="Cung Thủ Nhí" maxlength="14">
+                </div>
+
+                <button id="start-btn" onclick="startFullGame()" class="bg-green-500 hover:bg-green-600 border-b-4 border-green-700 text-white font-fun py-1 px-4 rounded-full text-sm sm:text-lg transition-all transform hover:scale-105 active:scale-95 shadow-lg flex items-center gap-1 whitespace-nowrap">
+                    <span>🚀</span> BẮT ĐẦU CHƠI
+                </button>
+
+                <div class="glass-panel px-2 py-1 flex items-center gap-1 text-xs sm:text-sm font-black">
+                    <span>⭐ <strong id="ui-score" class="text-yellow-400 text-base sm:text-lg">0</strong></span>
+                </div>
+                <div class="glass-panel px-2 py-1 text-center text-xs sm:text-sm">
+                    <span id="ui-timer" class="font-fun text-yellow-300 text-base sm:text-lg">⏱️ 50s</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center px-1 my-1 z-10 w-full max-w-5xl mx-auto gap-2">
+            <div class="wood-panel w-full p-2.5 md:p-4 text-center relative shadow-xl border-3 border-yellow-400 flex-shrink-0">
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white px-3 py-0.5 rounded-full text-xs md:text-sm font-black border-2 border-blue-900 shadow-md">
+                    CÂU HỎI <span id="ui-qnum">1</span> / 10
+                </div>
+                <!-- EXTRA LARGE QUESTION FONT -->
+                <p id="ui-question" class="text-lg sm:text-2xl md:text-3xl font-black text-gray-900 mt-1 min-h-[50px] md:min-h-[70px] flex items-center justify-center leading-snug px-1">
+                    Bấm "BẮT ĐẦU CHƠI" ở thanh trên để bắt đầu thử thách 10 câu hỏi trong 50 giây!
+                </p>
+            </div>
+
+            <!-- TARGETS GRID WITH EXTRA LARGE FONT -->
+            <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3 flex-shrink-0" id="targets-container">
+                <!-- Targets A, B, C, D populated dynamically -->
+            </div>
+        </div>
+
+        <div class="relative w-full max-w-5xl mx-auto flex justify-start items-end z-[25] pointer-events-none pb-1 flex-shrink-0 h-[80px] sm:h-[105px]">
+            <div class="transform scale-[1.05] sm:scale-[1.20] md:scale-[1.35] origin-bottom-left absolute bottom-0 left-1" id="archer-container">
+                <svg width="140" height="180" viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="85" cy="215" rx="50" ry="12" fill="rgba(0,0,0,0.4)" />
+                    <path d="M 65 165 L 50 210 L 80 210 L 75 165 Z" fill="#4a3b2c" />
+                    <path d="M 105 165 L 125 210 L 95 210 L 90 165 Z" fill="#4a3b2c" />
+                    <path d="M 60 95 C 60 70, 110 70, 110 95 L 115 165 C 115 175, 55 175, 55 165 Z" fill="#2d6a4f" />
+                    <rect x="38" y="90" width="24" height="75" rx="6" fill="#5c3a21" transform="rotate(-15 50 125)" />
+                    <circle cx="85" cy="55" r="35" fill="#ffcdb2" />
+                    <path d="M 50 55 C 50 10, 120 10, 120 55 C 110 30, 60 30, 50 55 Z" fill="#1a1a1a" />
+                    <circle cx="72" cy="50" r="4" fill="#000" />
+                    <circle cx="98" cy="50" r="4" fill="#000" />
+                    <path d="M 78 68 Q 85 75 92 68" stroke="#000" stroke-width="2.5" fill="none" />
+                    <path d="M 80 105 L 135 110 L 165 95" fill="none" stroke="#ffcdb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 165 20 Q 210 100 165 180" fill="none" stroke="#7c2d12" stroke-width="12" />
+                    <path d="M 165 20 L 135 110 L 165 180" fill="none" stroke="#ffffff" stroke-width="3.5" id="bow-string" />
+                    <g id="loaded-arrow">
+                        <line x1="60" y1="110" x2="165" y2="100" stroke="#718096" stroke-width="12" />
+                        <polygon points="165,100 195,88 195,112" fill="#dc2626" />
+                        <polygon points="60,110 40,94 76,110 40,126" fill="#4a5568" />
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <svg class="flying-arrow" id="flying-arrow" viewBox="0 0 140 28" xmlns="http://www.w3.org/2000/svg">
+            <line x1="10" y1="14" x2="120" y2="14" stroke="#5a3825" stroke-width="8" stroke-linecap="round" />
+            <polygon points="115,4 140,14 115,24" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" />
+            <polygon points="15,14 0,6 7,14 0,22" fill="#2563eb" />
+            <polygon points="25,14 10,6 17,14 10,22" fill="#2563eb" />
+        </svg>
+
+        <div id="feedback-overlay" class="absolute inset-0 flex items-center justify-center z-[150] hidden pointer-events-none bg-black bg-opacity-40">
+            <div id="feedback-box" class="wood-panel px-6 py-4 text-center transform scale-0 transition-transform duration-300 border-3 border-yellow-300 shadow-2xl max-w-sm mx-4">
+                <h2 id="feedback-title" class="font-fun text-2xl sm:text-3xl text-green-600 mb-1 drop-shadow-md">CHÍNH XÁC!</h2>
+                <p id="feedback-msg" class="text-gray-900 font-black text-sm sm:text-base drop-shadow">Tuyệt vời! Bạn thật thông minh!</p>
+            </div>
+        </div>
+
+        <div id="end-screen" class="absolute inset-0 flex items-center justify-center z-[200] hidden bg-black bg-opacity-85 backdrop-blur-md p-4">
+            <div class="wood-panel max-w-lg w-full mx-auto p-5 md:p-6 text-center flex flex-col items-center pop-in border-3 border-yellow-300">
+                <h1 id="end-title" class="font-fun text-3xl sm:text-4xl text-yellow-300 mb-2 drop-shadow-lg">XUẤT SẮC!</h1>
+                <p id="end-msg" class="text-white text-base sm:text-lg mb-3 font-bold">Cung thủ nhí đã hoàn thành xuất sắc thử thách từ đồng nghĩa!</p>
+                
+                <div class="bg-blue-900 bg-opacity-95 p-4 rounded-xl w-full mb-5 border-2 border-blue-400 text-white space-y-2 shadow-inner">
+                    <div class="flex justify-between items-center text-lg sm:text-xl font-bold">
+                        <span>Tổng Điểm:</span>
+                        <span id="final-score" class="text-yellow-400 text-2xl sm:text-3xl font-fun">0</span>
+                    </div>
+                    <div id="congrats-remark" class="text-yellow-200 font-black text-sm sm:text-base italic bg-blue-950 p-2.5 rounded-lg border border-yellow-400">
+                        "Trí nhớ siêu phàm! Em đã nắm rất vững kiến thức Tiếng Việt!"
+                    </div>
+                </div>
+
+                <button onclick="returnToHomeScreen()" class="bg-green-500 hover:bg-green-600 border-b-5 border-green-700 text-white font-fun py-2.5 px-8 rounded-full text-xl sm:text-2xl transition-all transform hover:scale-105 active:scale-95 shadow-xl">
+                    CHƠI LẠI NGAY 🏹
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            { question: "Từ đồng nghĩa là gì?", answers: ["Là những từ có nghĩa giống nhau hoặc gần giống nhau", "Là những từ viết giống nhau", "Là những từ có âm thanh giống nhau", "Là những từ trái nghĩa"], correct: 0 },
+            { question: "Từ đồng nghĩa được chia làm mấy loại chính?", answers: ["1 loại", "2 loại (đồng nghĩa hoàn toàn và không hoàn toàn)", "3 loại", "4 loại"], correct: 1 },
+            { question: "Nhóm từ nào dưới đây là từ đồng nghĩa hoàn toàn?", answers: ["ăn, xơi, chén", "chết, hi sinh, ngoẻo", "bố, ba, cha, tía", "mang, vác, khiêng"], correct: 2 },
+            { question: "Nhóm từ: 'ăn, xơi, chén' là loại từ đồng nghĩa gì?", answers: ["Đồng nghĩa hoàn toàn", "Đồng nghĩa không hoàn toàn", "Trái nghĩa", "Đồng âm"], correct: 1 },
+            { question: "Khi sử dụng từ đồng nghĩa không hoàn toàn, ta cần chú ý điều gì?", answers: ["Dùng bất cứ từ nào cũng được", "Lựa chọn từ phù hợp với ngữ cảnh và sắc thái biểu cảm", "Luôn dùng từ ngắn nhất", "Không cần quan tâm đến ý nghĩa"], correct: 1 },
+            { question: "Trong đoạn văn tả đàn kiến, các từ: 'khuân, tha, vác, nhấc' có nghĩa chung là gì?", answers: ["Chỉ hành động xây tổ", "Chỉ hành động di chuyển vật từ nơi này đến nơi khác", "Chỉ hành động ăn mồi", "Chỉ hành động chạy trốn"], correct: 1 },
+            { question: "Trong câu: 'Tiếng đàn ngân lên phá tan bầu không khí tĩnh lặng của buổi ban mai', từ 'ban mai' đồng nghĩa với từ nào?", answers: ["buổi trưa", "chiều tà", "sáng sớm", "đêm khuya"], correct: 2 },
+            { question: "Từ nào dưới đây KHÔNG đồng nghĩa với các từ còn lại trong nhóm: 'chăm chỉ, cần cù, sắt đá, siêng năng, chịu khó'?", answers: ["cần cù", "sắt đá", "siêng năng", "chịu khó"], correct: 1 },
+            { question: "Từ nào dưới đây KHÔNG cùng nhóm nghĩa với: 'non sông, đất nước, giang sơn, quốc gia'?", answers: ["núi non", "đất nước", "giang sơn", "quốc gia"], correct: 0 },
+            { question: "Từ nào LẠC LÕNG trong nhóm từ đồng nghĩa: 'yên bình, tĩnh lặng, thanh bình, bình tĩnh, yên tĩnh'?", answers: ["yên bình", "thanh bình", "bình tĩnh", "tĩnh lặng"], correct: 2 },
+            { question: "Thành ngữ nào dưới đây chứa các từ đồng nghĩa?", answers: ["Chân yếu tay mềm", "Thức khuya dậy sớm", "Một nắng hai sương", "Thay hình đổi dạng"], correct: 3 },
+            { question: "Chọn từ điền vào chỗ trống: 'Tháng Ba, tháng Tư, Tây Trường Sơn ... mùa mưa.'", answers: ["khai mạc", "bắt đầu", "kết thúc", "bế mạc"], correct: 1 },
+            { question: "Chọn từ điền vào chỗ trống: 'những vùng đất ..., nơi chúng có thể sống những ngày sung sướng...'", answers: ["no nê", "no đủ", "đói khát", "nghèo khó"], correct: 1 },
+            { question: "Chọn từ đồng nghĩa thích hợp: 'Bầy voi bù lại thời gian ... của mùa thu.'", answers: ["đói khát", "đói rách", "no đủ", "dư dả"], correct: 0 },
+            { question: "Từ nào đồng nghĩa với 'nhanh chóng'?", answers: ["chậm chạp", "vội vàng", "từ từ", "mau lẹ"], correct: 3 },
+            { question: "Nhóm từ nào dưới đây là nhóm từ đồng nghĩa?", answers: ["chăm chỉ, siêng năng, cần cù", "cao, thấp, dài", "đen, trắng, đỏ", "to, nhỏ, bé"], correct: 0 },
+            { question: "Các từ: 'mẹ, má, u, bầm' thuộc nhóm nào?", answers: ["Từ đồng nghĩa", "Từ trái nghĩa", "Từ đồng âm", "Từ nhiều nghĩa"], correct: 0 },
+            { question: "Từ nào đồng nghĩa với 'Tổ quốc'?", answers: ["Nhà nước", "Giang sơn", "Làng quê", "Thành phố"], correct: 1 },
+            { question: "Từ nào đồng nghĩa với 'trẻ em'?", answers: ["thanh niên", "nhi đồng", "người lớn", "phụ nữ"], correct: 1 },
+            { question: "Tìm từ đồng nghĩa với 'dũng cảm':", answers: ["hèn nhát", "nhút nhát", "gan dạ", "sợ hãi"], correct: 2 }
+        ];
+
+        const compliments = [
+            "🌟 Xuất sắc quá! Em là một học sinh chăm ngoan!",
+            "🎯 Quá chuẩn xác! Trí nhớ của em thật siêu phàm!",
+            "🧠 Quá thông minh! Cung thủ nhí đỉnh quá đi!",
+            "⭐ Tuyệt vời! Em đã nắm rất vững kiến thức Tiếng Việt!",
+            "🏆 Giỏi lắm! Hãy giữ vững phong độ này nhé!"
+        ];
+
+        const endRemarks = [
+            "🌟 Tuyệt đỉnh cung thủ! Trí nhớ và sự nhạy bén của em đạt điểm tuyệt đối 10/10!",
+            "🎯 Quá xuất sắc! Em đã hoàn thành thử thách với tư duy Tiếng Việt cực kỳ sắc sảo!",
+            "🏆 Cung thủ nhí quá đỉnh! Xứng đáng nhận huy chương vàng Từ Đồng Nghĩa!"
+        ];
+
+        let gameState = {
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            timeLeft: 50,
+            timerInterval: null,
+            isPlaying: false,
+            isAnimating: false
+        };
+
+        let playedQuestions = [];
+
+        const targetColors = [
+            { bg: '#0077b6', text: 'A' },
+            { bg: '#2a9d8f', text: 'B' },
+            { bg: '#f4a261', text: 'C' },
+            { bg: '#7209b7', text: 'D' }
+        ];
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'shoot') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.12);
+                gainNode.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.12);
+            } else if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(850, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startFullGame() {
+            document.getElementById('end-screen').classList.add('hidden');
+
+            let availableQuestions = allQuestions.filter(q => !playedQuestions.includes(q.question));
+            if (availableQuestions.length < 10) {
+                availableQuestions = [...allQuestions];
+                playedQuestions = [];
+            }
+
+            shuffleArray(availableQuestions);
+            gameState.questions = availableQuestions.slice(0, 10);
+            playedQuestions.push(...gameState.questions.map(q => q.question));
+            
+            gameState.currentIndex = 0;
+            gameState.score = 0;
+            gameState.timeLeft = 50;
+            gameState.isPlaying = true;
+            gameState.isAnimating = false;
+
+            const startBtn = document.getElementById('start-btn');
+            startBtn.innerText = "ĐANG CHƠI 🎯";
+            startBtn.classList.remove('bg-green-500', 'hover:bg-green-600', 'border-green-700');
+            startBtn.classList.add('bg-amber-600', 'hover:bg-amber-700', 'border-amber-800');
+
+            updateStatsUI();
+            startTotalTimer();
+            loadQuestion();
+        }
+
+        function returnToHomeScreen() {
+            clearInterval(gameState.timerInterval);
+            gameState.isPlaying = false;
+            gameState.isAnimating = false;
+            document.getElementById('end-screen').classList.add('hidden');
+
+            const startBtn = document.getElementById('start-btn');
+            startBtn.innerText = "BẮT ĐẦU CHƠI";
+            startBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700', 'border-amber-800');
+            startBtn.classList.add('bg-green-500', 'hover:bg-green-600', 'border-green-700');
+
+            document.getElementById('ui-qnum').innerText = "1";
+            document.getElementById('ui-question').innerText = "Bấm 'BẮT ĐẦU CHƠI' ở thanh trên để bắt đầu thử thách 10 câu hỏi trong 50 giây!";
+            document.getElementById('targets-container').innerHTML = '';
+            document.getElementById('ui-timer').innerText = "⏱️ 50s";
+            document.getElementById('ui-timer').classList.remove('timer-warning');
+            document.getElementById('ui-score').innerText = "0";
+            document.getElementById('loaded-arrow').style.opacity = '1';
+        }
+
+        function updateStatsUI() {
+            document.getElementById('ui-score').innerText = gameState.score;
+        }
+
+        function startTotalTimer() {
+            clearInterval(gameState.timerInterval);
+            const timerEl = document.getElementById('ui-timer');
+            if(timerEl) {
+                timerEl.classList.remove('timer-warning');
+                timerEl.innerText = `⏱️ ${gameState.timeLeft}s`;
+            }
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                if(timerEl) timerEl.innerText = `⏱️ ${gameState.timeLeft}s`;
+                
+                if (gameState.timeLeft <= 10 && timerEl) {
+                    timerEl.classList.add('timer-warning');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    endGame(true);
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            if (gameState.currentIndex >= gameState.questions.length) {
+                endGame(false);
+                return;
+            }
+
+            const currentQ = gameState.questions[gameState.currentIndex];
+            document.getElementById('ui-qnum').innerText = gameState.currentIndex + 1;
+            document.getElementById('ui-question').innerText = currentQ.question;
+
+            const targetsContainer = document.getElementById('targets-container');
+            targetsContainer.innerHTML = '';
+
+            currentQ.answers.forEach((ans, index) => {
+                const colorDef = targetColors[index];
+                const btnHTML = `
+                    <div class="target-container flex flex-col items-center" onclick="handleAnswer(${index}, this)">
+                        <div class="target-circle-wrapper relative w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full border-[3px] border-white shadow-lg bg-white flex items-center justify-center overflow-hidden">
+                            <div class="absolute inset-0.5 rounded-full border-[3px] border-black flex items-center justify-center bg-white">
+                                <div class="absolute inset-0.5 rounded-full border-[3px] flex items-center justify-center bg-white" style="border-color: ${colorDef.bg}">
+                                    <div class="absolute inset-0.5 rounded-full border-[2px] border-red-500 bg-yellow-400"></div>
+                                </div>
+                            </div>
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-full w-10 h-10 sm:w-11 sm:h-11 md:w-13 md:h-13 flex items-center justify-center font-fun text-2xl sm:text-3xl md:text-4xl shadow z-10" style="color: ${colorDef.bg}; border: 3px solid ${colorDef.bg}">
+                                ${colorDef.text}
+                            </div>
+                        </div>
+                        <!-- EXTRA LARGE FONT FOR ANSWERS -->
+                        <div class="mt-1 text-center wood-panel px-2 py-1.5 text-sm sm:text-base md:text-lg font-black text-gray-900 w-full break-words border-[2px]" style="border-color: var(--wood-dark);">
+                            ${ans}
+                        </div>
+                    </div>
+                `;
+                targetsContainer.insertAdjacentHTML('beforeend', btnHTML);
+            });
+
+            document.getElementById('loaded-arrow').style.opacity = '1';
+        }
+
+        function handleAnswer(selectedIndex, targetElement) {
+            if (!gameState.isPlaying || gameState.isAnimating) return;
+            gameState.isAnimating = true;
+
+            const currentQ = gameState.questions[gameState.currentIndex];
+            const isCorrect = selectedIndex === currentQ.correct;
+
+            if (targetElement && selectedIndex !== -1) {
+                playSound('shoot');
+                
+                document.getElementById('loaded-arrow').style.opacity = '0';
+                const flyingArrow = document.getElementById('flying-arrow');
+                flyingArrow.style.display = 'block';
+
+                const targetCenterEl = targetElement.querySelector('.target-circle-wrapper');
+                const targetRect = targetCenterEl.getBoundingClientRect();
+                const endX = targetRect.left + (targetRect.width / 2);
+                const endY = targetRect.top + (targetRect.height / 2);
+
+                const archerContainer = document.getElementById('archer-container');
+                const archerRect = archerContainer.getBoundingClientRect();
+                const startX = archerRect.left + (archerRect.width * 0.72);
+                const startY = archerRect.top + (archerRect.height * 0.42);
+
+                const deltaX = endX - startX;
+                const deltaY = endY - startY;
+                const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+
+                flyingArrow.style.transition = 'none';
+                flyingArrow.style.left = `${startX - 120}px`;
+                flyingArrow.style.top = `${startY - 14}px`;
+                flyingArrow.style.transform = `rotate(${angle}deg)`;
+                
+                void flyingArrow.offsetWidth; 
+
+                flyingArrow.style.transition = 'left 0.22s cubic-bezier(0.2, 0.8, 0.4, 1), top 0.22s cubic-bezier(0.2, 0.8, 0.4, 1)';
+                flyingArrow.style.left = `${endX - 120}px`;
+                flyingArrow.style.top = `${endY - 14}px`;
+
+                setTimeout(() => {
+                    targetElement.classList.add('shake');
+                    flyingArrow.style.display = 'none';
+                    processResult(isCorrect);
+                }, 220);
+
+            } else {
+                processResult(false);
+            }
+        }
+
+        function processResult(isCorrect) {
+            const overlay = document.getElementById('feedback-overlay');
+            const box = document.getElementById('feedback-box');
+            const title = document.getElementById('feedback-title');
+            const msg = document.getElementById('feedback-msg');
+
+            overlay.classList.remove('hidden');
+            
+            if (isCorrect) {
+                playSound('correct');
+                title.innerText = "CHÍNH XÁC!";
+                title.className = "font-fun text-2xl sm:text-3xl text-green-600 mb-1 drop-shadow-md";
+                const randomCompliment = compliments[Math.floor(Math.random() * compliments.length)];
+                msg.innerText = randomCompliment;
+                
+                gameState.score += 20;
+                createParticles(window.innerWidth/2, window.innerHeight/2, '⭐', 12);
+            } else {
+                playSound('wrong');
+                title.innerText = "CHƯA ĐÚNG!";
+                title.className = "font-fun text-2xl sm:text-3xl text-red-600 mb-1 drop-shadow-md";
+                msg.innerText = "Cố gắng lên câu sau nhé!";
+            }
+
+            updateStatsUI();
+            
+            setTimeout(() => { box.style.transform = 'scale(1)'; }, 10);
+
+            setTimeout(() => {
+                box.style.transform = 'scale(0)';
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    gameState.currentIndex++;
+                    gameState.isAnimating = false;
+                    loadQuestion();
+                }, 250);
+            }, 900);
+        }
+
+        function createParticles(x, y, emoji, count) {
+            for(let i=0; i<count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.innerText = emoji;
+                p.style.left = (x + (Math.random() - 0.5) * 140) + 'px';
+                p.style.top = (y + (Math.random() - 0.5) * 140) + 'px';
+                document.getElementById('game-container').appendChild(p);
+                setTimeout(() => p.remove(), 900);
+            }
+        }
+
+        function endGame(isTimeout = false) {
+            gameState.isPlaying = false;
+            clearInterval(gameState.timerInterval);
+            
+            const endScreen = document.getElementById('end-screen');
+            const endTitle = document.getElementById('end-title');
+            const endMsg = document.getElementById('end-msg');
+            const remarkEl = document.getElementById('congrats-remark');
+            
+            endScreen.classList.remove('hidden');
+            
+            if (isTimeout) {
+                endTitle.innerText = "HẾT GIỜ!";
+                endTitle.className = "font-fun text-3xl text-orange-500 mb-2 drop-shadow-lg";
+                endMsg.innerText = "Đã hết thời gian 50 giây cho thử thách!";
+                remarkEl.innerText = "Cố gắng luyện tập thêm tốc độ đọc và bắn cung nhé!";
+                playSound('wrong');
+            } else {
+                endTitle.innerText = "XUẤT SẮC!";
+                endTitle.className = "font-fun text-3xl text-green-400 mb-2 drop-shadow-lg";
+                endMsg.innerText = "Cung thủ nhí đã hoàn thành xuất sắc 10 câu hỏi Từ đồng nghĩa!";
+                const randomRemark = endRemarks[Math.floor(Math.random() * endRemarks.length)];
+                remarkEl.innerText = `"${randomRemark}"`;
+                playSound('correct');
+                createParticles(window.innerWidth/2, window.innerHeight/2, '🎉', 18);
+            }
+
+            document.getElementById('final-score').innerText = gameState.score;
+        }
+    </script>
+</body>
+</html>
